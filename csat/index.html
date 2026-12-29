@@ -30,14 +30,22 @@
         </div>
         <div class="actions">
           <span class="status" id="status" role="status"></span>
+          <button type="button" id="btn-automatico" hidden>Usar os dados do Conversas</button>
+          <button type="button" class="link-danger" id="btn-esquecer" hidden>Esquecer senha</button>
           <button type="button" class="link-danger" id="btn-limpar">Apagar dados</button>
           <button type="button" class="link-danger" id="btn-confirmar" hidden>Confirmar: apagar todas as avaliações</button>
           <button type="button" id="btn-cancelar" hidden>Cancelar</button>
         </div>
       </div>
+      <form class="senha" id="form-senha" hidden>
+        <label for="senha">Senha dos dados do Conversas</label>
+        <input type="password" id="senha" autocomplete="current-password" required>
+        <button type="submit" class="btn primary">Abrir</button>
+        <span>É pedida só na primeira vez em cada navegador.</span>
+      </form>
       <p class="carregada" id="carregada" hidden></p>
       <div class="drop" id="drop">
-        Arraste aqui o arquivo <code>csat-report-*.csv</code> do Conversas (Relatórios › CSAT › Baixar). A planilha nova substitui a anterior, então exporte sempre o período completo que quer acompanhar.
+        Os dados vêm do Eduq Conversas uma vez por dia. Se precisar de números mais recentes, arraste aqui o arquivo <code>csat-report-*.csv</code> do Conversas (Relatórios › CSAT › Baixar). A planilha nova substitui a anterior, então exporte sempre o período completo que quer acompanhar.
       </div>
     </section>
 
@@ -102,7 +110,7 @@
       </section>
     </div>
 
-    <p class="note">As planilhas são lidas aqui no seu navegador e ficam guardadas só nele: nada é enviado para o site. Telefones e e-mails dos contatos são descartados na leitura, e avaliações marcadas como desconsideradas no Conversas ficam fora da conta. Em outro computador ou navegador, anexe a planilha de novo.</p>
+    <p class="note">Os dados do Conversas ficam criptografados no site e só abrem com a senha. As planilhas são lidas aqui no seu navegador e ficam guardadas só nele: nada é enviado para o site. Telefones e e-mails dos contatos são descartados na leitura, e avaliações marcadas como desconsideradas no Conversas ficam fora da conta. Em outro computador ou navegador, anexe a planilha de novo.</p>
   </div>
 
   <div class="tip" id="tip" hidden></div>

@@ -1,6 +1,10 @@
 (function () {
-  // As avaliações vêm do CSV de CSAT exportado do Conversas e ficam guardadas só neste navegador.
+  // As avaliações vêm de dados.json, publicado todo dia por ferramentas/atualiza-csat.mjs. O site é público,
+  // então o arquivo é criptografado e só abre com a senha, que fica guardada neste navegador.
+  // Também dá para usar o CSV de CSAT exportado do Conversas, que fica guardado só neste navegador.
   const CHAVE = "csat-suporte-eduq-avaliacoes";
+  const CHAVE_SENHA = "csat-suporte-eduq-senha";
+  const CHAVE_FONTE = "csat-suporte-eduq-fonte";
   const COLUNAS = {
     operador: "Nome do Operador", nota: "Classificação", contato: "Nome do contato",
     link: "Link para a conversa", data: "Data de gravação", desconsiderada: "Desconsiderada",
@@ -18,6 +22,8 @@
 
   // Guardado como { arquivos, em, avaliacoes }; versões antigas guardavam só a lista.
   let { avaliacoes, arquivos, em } = carrega();
+  let automatico = false; // true quando os dados na tela são os de dados.json
+  let publicado = null; // conteúdo de dados.json, ainda criptografado
 
   function carrega() {
     try {
@@ -32,10 +38,55 @@
     try { localStorage.setItem(CHAVE, JSON.stringify({ arquivos, em, avaliacoes })); return true; } catch (e) { return false; }
   }
 
+  const guarda = (chave, valor) => { try { valor === null ? localStorage.removeItem(chave) : localStorage.setItem(chave, valor); } catch (e) { /* segue sem guardar */ } };
+  const guardado = chave => { try { return localStorage.getItem(chave); } catch (e) { return null; } };
+  const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+  async function abre(senha) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveKey"]);
+    const chave = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: bytes(publicado.sal), iterations: publicado.iter },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(publicado.iv) }, chave, bytes(publicado.dados));
+    return JSON.parse(new TextDecoder().decode(claro));
+  }
+
+  // Mostra os dados publicados. Devolve false se a senha não servir.
+  async function usaAutomatico(senha) {
+    let d;
+    try { d = await abre(senha); } catch (e) { return false; }
+    ({ avaliacoes, em } = d);
+    arquivos = [];
+    automatico = true;
+    guarda(CHAVE_SENHA, senha);
+    guarda(CHAVE_FONTE, null);
+    mensagem("");
+    montaFiltros(true);
+    desenha();
+    return true;
+  }
+
+  async function iniciaAutomatico() {
+    try {
+      const r = await fetch("dados.json", { cache: "no-cache" });
+      if (!r.ok) return;
+      publicado = await r.json();
+    } catch (e) { return; }
+    const senha = guardado(CHAVE_SENHA);
+    if (senha && guardado(CHAVE_FONTE) !== "planilha" && await usaAutomatico(senha)) return;
+    mostraCarga();
+  }
+
   function mostraCarga() {
     const el = $("carregada");
+    $("form-senha").hidden = !publicado || automatico || !!guardado(CHAVE_SENHA);
+    $("btn-automatico").hidden = !publicado || automatico || !guardado(CHAVE_SENHA);
+    $("btn-esquecer").hidden = !automatico;
     el.hidden = !avaliacoes.length;
     if (!avaliacoes.length) return;
+    if (automatico) {
+      el.textContent = `Dados do Eduq Conversas, atualizados em ${new Date(em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}.`;
+      return;
+    }
     const quando = em ? new Date(em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
     el.textContent = `Planilha em uso: ${arquivos.length ? arquivos.join(", ") : "carregada anteriormente"}${quando ? `, anexada em ${quando}` : ""}. Ela fica salva neste navegador até você anexar outra.`;
   }
@@ -119,6 +170,8 @@
     avaliacoes = [...porConversa.values()];
     arquivos = lista.map(a => a.name);
     em = new Date().toISOString();
+    automatico = false;
+    guarda(CHAVE_FONTE, "planilha");
     const ok = salva();
     let texto = `Dados atualizados: ${int(avaliacoes.length)} avaliações`;
     if (desc) texto += `, ${int(desc)} desconsideradas ficaram de fora`;
@@ -163,12 +216,12 @@
     mostraCarga();
     $("btn-arquivo").textContent = tem ? "Anexar planilha nova" : "Anexar planilha";
     $("painel").hidden = !tem;
-    $("btn-limpar").hidden = !tem;
+    $("btn-limpar").hidden = !tem || automatico;
     $("mes").parentElement.hidden = !tem;
     $("operador").parentElement.hidden = !tem;
     if (!tem) {
       $("periodo").textContent = "sem dados carregados";
-      $("resumo").textContent = "Adicione a planilha de CSAT exportada do Conversas para ver os resultados.";
+      $("resumo").textContent = publicado ? "Digite a senha para ver os dados do Eduq Conversas." : "Adicione a planilha de CSAT exportada do Conversas para ver os resultados.";
       return;
     }
 
@@ -357,6 +410,28 @@
     mensagem("Avaliações apagadas deste navegador.");
     desenha();
   });
+  $("form-senha").addEventListener("submit", async e => {
+    e.preventDefault();
+    const senha = $("senha").value.trim();
+    if (!senha) return;
+    mensagem("Abrindo os dados…");
+    if (await usaAutomatico(senha)) $("senha").value = "";
+    else mensagem("Senha incorreta.", true);
+  });
+  $("btn-automatico").addEventListener("click", async () => {
+    if (await usaAutomatico(guardado(CHAVE_SENHA))) return;
+    guarda(CHAVE_SENHA, null);
+    mensagem("A senha mudou. Digite a nova.", true);
+    mostraCarga();
+  });
+  $("btn-esquecer").addEventListener("click", () => {
+    guarda(CHAVE_SENHA, null);
+    automatico = false;
+    ({ avaliacoes, arquivos, em } = carrega());
+    montaFiltros(false);
+    mensagem("Senha apagada deste navegador.");
+    desenha();
+  });
   let largura = window.innerWidth;
   window.addEventListener("resize", () => {
     if (window.innerWidth === largura) return;
@@ -366,4 +441,5 @@
 
   montaFiltros(false);
   desenha();
+  iniciaAutomatico().then(() => { if (publicado && !avaliacoes.length) desenha(); });
 })();
