@@ -5,6 +5,7 @@
     { titulo: "Checklist do gestor", caminho: "" },
     { titulo: "Status das implantações", caminho: "status-implantacoes/" },
     { titulo: "CSAT do suporte", caminho: "csat/" },
+    { titulo: "Relatórios do suporte", caminho: "relatorios-suporte/" },
   ];
 
   const base = new URL(".", document.currentScript.src);
