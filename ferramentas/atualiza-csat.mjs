@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
 const SAIDA = join(dirname(fileURLToPath(import.meta.url)), "..", "csat", "dados.json");
 const SENHA = join(homedir(), ".csat-suporte", "senha.txt");
 const ITER = 600000;
+// Contatos (id no Conversas) que são da própria equipe: as avaliações deles ficam fora do CSAT.
+const INTERNOS = new Set([139523, 140061, 140062, 140064]);
 const LINK = "https://conversas.eduq.tec.br/app/accounts/3/conversations/";
 const b64 = b => Buffer.from(b).toString("base64");
 const args = process.argv.slice(2);
@@ -57,15 +59,18 @@ if (!args[0] || !ehDia(de) || !ehDia(ate) || de > ate || !Number.isInteger(total
 
 const novas = new Map();
 for (const r of JSON.parse(readFileSync(args[0], "utf8"))) {
+  if (!Number.isInteger(r.contato?.id)) sai(`falta contato.id na resposta ${r.id}. Copie contato como veio do conector, {id, nome}: o id serve para ignorar os contatos da equipe.`);
   const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}).*-03:00$/.exec(r.respondida_em ?? "");
   if (!m || !Number.isInteger(r.id) || !Number.isInteger(r.conversa_id) || !(r.nota >= 1 && r.nota <= 5)) sai("resposta inválida: " + JSON.stringify(r));
   if (m[1] < de || m[1] > ate) sai(`resposta ${r.id} é de ${m[1]}, fora do período informado`);
   novas.set(r.id, {
-    id: r.id, conversa: String(r.conversa_id), operador: (r.operador?.nome ?? "").trim() || "Sem operador", nota: r.nota,
+    id: r.id, conversa: String(r.conversa_id), operador: (r.operador?.nome ?? "").trim() || "Sem operador", nota: r.nota, contatoId: r.contato.id,
     contato: (r.contato?.nome ?? "").trim(), dia: m[1], hora: m[2], link: LINK + r.conversa_id,
   });
 }
 if (novas.size !== total) sai(`o Conversas informou ${total} respostas, mas o arquivo tem ${novas.size}. Nada foi gravado.`);
+let internas = 0;
+for (const [id, a] of novas) { if (INTERNOS.has(a.contatoId)) { novas.delete(id); internas++; } else delete a.contatoId; }
 
 const avaliacoes = [...atual.avaliacoes.filter(a => a.dia < de || a.dia > ate), ...novas.values()]
   .sort((a, b) => (b.dia + b.hora).localeCompare(a.dia + a.hora) || b.id - a.id);
@@ -73,4 +78,4 @@ const [sal, iv] = [wc.getRandomValues(new Uint8Array(16)), wc.getRandomValues(ne
 const claro = new TextEncoder().encode(JSON.stringify({ em: new Date().toISOString(), avaliacoes }));
 const dados = await wc.subtle.encrypt({ name: "AES-GCM", iv }, await chave(senha(), sal, ITER, "encrypt"), claro);
 writeFileSync(SAIDA, JSON.stringify({ v: 1, iter: ITER, sal: b64(sal), iv: b64(iv), dados: b64(dados) }) + "\n");
-console.log(`Gravado: ${avaliacoes.length} avaliações no total, ${novas.size} de ${de} a ${ate}.`);
+console.log(`Gravado: ${avaliacoes.length} avaliações no total, ${novas.size} de ${de} a ${ate}, ${internas} da equipe ignoradas.`);
