@@ -31,6 +31,7 @@
     $("form-senha").hidden = true;
     $("controles").hidden = $("painel").hidden = false;
     $("periodo").textContent = d.periodo;
+    $("obs-semana").textContent = d.obs_semana || "";
     const s = d.resumo.filter(r => r.grupo === "suporte");
     const mais = s.reduce((a, b) => b.resolvidas > a.resolvidas ? b : a), rapida = s.reduce((a, b) => b.primeira < a.primeira ? b : a);
     $("lead").textContent = `Os atendentes do suporte neste painel resolveram ${s.reduce((t, r) => t + r.resolvidas, 0)} conversas. ${mais.nome} foi quem mais resolveu e ${rapida.nome} foi quem respondeu mais rápido.`;
