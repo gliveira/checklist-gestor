@@ -1,0 +1,37 @@
+/* Aplicado por app.js dentro dos relatórios de gliveira.github.io/relatorios-suporte, para que fiquem com o
+   visual das demais telas e com tema escuro. Troca as variáveis e classes que os relatórios já usam,
+   então vale também para os meses novos enquanto o modelo deles for o mesmo. */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #1b2230; --muted: #5d6676; --line: #dde1e8;
+  --brand: #1f5f8b; --ok: #1f7a4d; --bad: #b42318; --bad-bg: #fde7e5;
+  --bar: #1f5f8b; --bar-atual: #1f5f8b; --bar-ant: #b9c3cf;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #12161d; --panel: #1a2029; --fg: #e6e9ef; --muted: #9aa3b2; --line: #2c3440;
+  --brand: #6fb0de; --ok: #5fcf95; --bad: #f97066; --bad-bg: #3d1d1a;
+  --bar: #6fb0de; --bar-atual: #6fb0de; --bar-ant: #566275; color-scheme: dark } }
+
+body { font-family: var(--font-body); }
+.wrap { max-width: none; padding: 0 0 2px; }
+h1, h2, .acao h3 { font-family: var(--font-display); color: var(--fg); text-wrap: balance; }
+h1 { font-size: 1.45rem; line-height: 1.2; letter-spacing: 0; }
+h2 { font-size: 1.15rem; }
+.lead, .lede { color: var(--muted); font-size: 15px; }
+.lead b { color: var(--fg); font-variant-numeric: tabular-nums; }
+a { color: var(--brand); }
+
+.card, .chart, .tablewrap, .destaque, section, table { border-radius: 8px; box-shadow: none; }
+.card { padding: 14px 16px; }
+.val, .card > b { font-family: var(--font-display); font-size: 1.9rem; line-height: 1.15; }
+.val { font-weight: 700; color: var(--fg); }
+.destaque b { font-family: var(--font-display); }
+
+th { background: var(--panel); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; }
+select, .dica { background: var(--panel); color: var(--fg); }
+
+/* No índice, o título e a descrição repetiriam os da tela. */
+.wrap:has(> a.destaque) > h1, .wrap:has(> a.destaque) > h1 + p { display: none; }
+.destaque { margin: 0 0 16px; }
