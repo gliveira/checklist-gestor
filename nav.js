@@ -6,6 +6,7 @@
     { titulo: "Status das implantações", caminho: "status-implantacoes/" },
     { titulo: "CSAT do suporte", caminho: "csat/" },
     { titulo: "Relatórios do suporte", caminho: "relatorios-suporte/" },
+    { titulo: "Tickets em análise", caminho: "tickets-analise/" },
   ];
 
   const base = new URL(".", document.currentScript.src);

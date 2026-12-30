@@ -1,0 +1,5 @@
+/* O painel incorporado ocupa a página toda, com a altura do próprio conteúdo. Fundos iguais aos do painel. */
+:root { --bg: #f6f8fa; --sn-largura: 1280px; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d1117; } }
+body { margin: 0; background: var(--bg); }
+iframe { display: block; width: 100%; height: 80vh; border: 0; }
