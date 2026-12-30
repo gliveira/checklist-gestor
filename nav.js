@@ -7,6 +7,7 @@
     { titulo: "CSAT do suporte", caminho: "csat/" },
     { titulo: "Relatórios do suporte", caminho: "relatorios-suporte/" },
     { titulo: "Tickets em análise", caminho: "tickets-analise/" },
+    { titulo: "Dossiês", caminho: "dossies/" },
   ];
 
   const base = new URL(".", document.currentScript.src);

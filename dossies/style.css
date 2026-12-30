@@ -1,0 +1,14 @@
+/* Complementa ../csat/style.css, que dá o visual comum das telas. */
+.nome { font-size: 1.6rem; }
+.texto { margin: 0; max-width: 75ch; }
+.stat b { font-size: 1.55rem; white-space: nowrap; }
+#semanas .drow { grid-template-columns: 4.2rem 1fr 9rem; }
+.dtrack i { background: var(--accent); }
+.dval b { color: var(--fg); font-weight: 600; }
+.lista { margin: 0; padding-left: 1.1em; display: grid; gap: 12px; max-width: 75ch; }
+.lista b { display: block; font-weight: 600; }
+.lista span { color: var(--muted); font-size: .82rem; }
+.nome-btn { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; }
+tr.atual td { background: var(--accent-bg); font-weight: 600; }
+@media print { form, #controles { display: none !important; } .equipe { break-before: page; } }
+.stat { align-content: start; }

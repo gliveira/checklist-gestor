@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dossiês de Atendimento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="../csat/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Atendimento · <span id="periodo">acesso com senha</span></div>
+      <h1>Dossiês de atendimento</h1>
+      <p id="lead">Números, pontos fortes e pontos a melhorar de cada atendente.</p>
+    </header>
+
+    <section>
+      <form class="senha" id="form-senha" hidden>
+        <label for="senha">Senha dos dossiês</label>
+        <input type="password" id="senha" autocomplete="current-password" required>
+        <button type="submit" class="btn primary">Abrir</button>
+        <span>É pedida só na primeira vez em cada navegador.</span>
+      </form>
+      <span class="status" id="status" role="status"></span>
+      <div class="sec-head" id="controles" hidden>
+        <label class="filtro" for="atendente">Atendente <select id="atendente"></select></label>
+        <div class="actions">
+          <button type="button" id="btn-imprimir">Imprimir</button>
+          <button type="button" class="link-danger" id="btn-esquecer">Esquecer senha</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="painel" hidden>
+      <section>
+        <h2 class="nome" id="nome"></h2>
+        <p class="nota" id="papel"></p>
+        <p class="texto" id="resumo"></p>
+        <p class="texto"><b>Ponto de atenção:</b> <span id="atencao"></span></p>
+      </section>
+
+      <div class="stats">
+        <div class="stat"><b id="k-resolvidas"></b><span>Conversas resolvidas</span></div>
+        <div class="stat"><b id="k-mensagens_txt"></b><span>Mensagens enviadas, com grupos</span></div>
+        <div class="stat"><b id="k-primeira_txt"></b><span>Primeira resposta, em média</span></div>
+        <div class="stat"><b id="k-resposta_txt"></b><span>Resposta durante a conversa, em média</span></div>
+        <div class="stat"><b id="k-resolucao_txt"></b><span>Tempo até resolver, em média</span></div>
+        <div class="stat"><b id="k-nota_txt"></b><span id="k-nota-leg"></span></div>
+      </div>
+
+      <div class="grid2">
+        <section class="card">
+          <h2>Resolvidas por semana</h2>
+          <p class="nota">À direita, a primeira resposta média da semana. A última vai só até o dia 30.</p>
+          <div id="semanas" class="dist"></div>
+        </section>
+        <section class="card" id="c-notas">
+          <h2>Notas recebidas</h2>
+          <p class="nota">Quantas avaliações cada nota recebeu.</p>
+          <div id="notas" class="dist"></div>
+        </section>
+      </div>
+
+      <section class="card" id="c-contexto"><h2>Para ler estes números</h2><ul class="lista" id="l-contexto"></ul></section>
+      <div class="grid2">
+        <section class="card" id="c-forte"><h2>Pontos fortes</h2><ul class="lista" id="l-forte"></ul></section>
+        <section class="card" id="c-melhorar"><h2>Pontos a melhorar</h2><ul class="lista" id="l-melhorar"></ul></section>
+      </div>
+      <section class="card" id="c-sugestao">
+        <h2>Sugestões</h2><ul class="lista" id="l-sugestao"></ul>
+        <p class="note" id="lidas"></p>
+      </section>
+
+      <section class="card equipe">
+        <h2>Equipe lado a lado</h2>
+        <p class="nota" id="obs-equipe"></p>
+        <div class="scroll"><table>
+          <thead><tr><th class="esq">Atendente</th><th class="esq">Área</th><th>Resolvidas</th><th>Mensagens</th><th>Primeira resposta</th><th>Resposta</th><th>Até resolver</th><th>Avaliações</th><th>Nota</th><th>Satisfeitos</th></tr></thead>
+          <tbody id="equipe"></tbody>
+        </table></div>
+      </section>
+
+      <p class="note">Os tempos contam só o horário comercial. Resoluções e tempos não incluem grupos. Resolução e nota contam para o responsável pela conversa, mesmo quando um colega participou ou encerrou. Áudios, imagens e reuniões não foram analisados, e parte das conversas longas não foi lida.</p>
+    </div>
+
+    <p class="note" id="aviso-cripto">O conteúdo fica criptografado no site e só abre com a senha.</p>
+  </div>
+
+  <script src="../nav.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
